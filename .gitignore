@@ -1,0 +1,49 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local machine config (SDK path, secrets)
+local.properties
+*.env
+
+# Signing keys: never publish
+*.jks
+*.keystore
+keystore.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+.kotlin/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Logs and OS junk
+*.log
+.DS_Store
+Thumbs.db
+
+# AI tooling and planning notes: kept on the owner's machine, not published
+/.ai-factory/
+/.claude/
+/AGENTS.md
+/CLAUDE.md
+/skills-lock.json
+
+# skills:start
+/.claude/skills/adaptive
+/.claude/skills/android-intent-security
+/.claude/skills/edge-to-edge
+/.claude/skills/glance-canonical-layouts
+# skills:end

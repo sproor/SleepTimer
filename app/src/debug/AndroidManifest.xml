@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug build only: a test player for checking the end of the timer without YouTube or Spotify. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Its own task, so it does not mix with the main screen in Recents. -->
+        <activity
+            android:name=".debug.DebugPlayerActivity"
+            android:exported="true"
+            android:label="@string/debug_player_label"
+            android:launchMode="singleTask"
+            android:taskAffinity="io.github.sproor.sleeptimer.debugplayer">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

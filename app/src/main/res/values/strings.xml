@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sleep Timer</string>
+
+    <!-- Durations. "min" and "h" are abbreviations, so no plurals are needed. -->
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h">%1$d h</string>
+    <string name="duration_h_min">%1$d h %2$d min</string>
+    <string name="duration_min_left">%1$d min left</string>
+    <string name="turns_off_at">Turns off at %1$s</string>
+
+    <!-- Main screen -->
+    <string name="main_start">Start</string>
+    <string name="main_stop">Stop</string>
+    <string name="main_fading_out">Fading out…</string>
+    <string name="main_finishing">Turning off…</string>
+    <string name="main_setup">Setup</string>
+    <string name="main_finish_setup">Finish setup (%1$d)</string>
+    <string name="main_idle_hint">Spin the ring to set the time</string>
+    <string name="main_running_hint">Use +5 min in the notification to extend</string>
+
+    <!-- Dial -->
+    <string name="dial_description">Sleep timer dial</string>
+    <string name="dial_action_add_five">Add 5 minutes</string>
+    <string name="dial_action_remove_five">Remove 5 minutes</string>
+    <string name="dial_remaining_description">%1$s remaining</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_timer">Timer countdown</string>
+    <string name="notif_channel_timer_description">Shows the remaining time while the sleep timer runs.</string>
+    <string name="notif_channel_warnings">Warnings</string>
+    <string name="notif_channel_warnings_description">Tells you when the screen could not be turned off or the volume was not restored.</string>
+    <string name="notif_running_title">Sleep timer</string>
+    <string name="notif_fading_title">Fading out…</string>
+    <string name="notif_finishing_title">Turning off…</string>
+    <string name="notif_action_add_five">+5 min</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="notif_screen_not_off_title">Screen was not turned off</string>
+    <string name="notif_screen_not_off_text">Turn on the Sleep Timer screen lock service to let the timer turn off the screen.</string>
+    <string name="notif_action_set_up">Set up</string>
+    <string name="notif_volume_not_restored_title">Volume not restored: the player kept playing</string>
+    <string name="notif_volume_not_restored_text">The media volume stays at zero so the sound does not come back loud.</string>
+    <string name="notif_action_restore_volume">Restore volume</string>
+
+    <!-- Accessibility service -->
+    <string name="lock_service_label">Sleep Timer screen lock</string>
+    <string name="lock_service_description">Used only to turn off the screen when the sleep timer ends. Sleep Timer does not read anything on your screen.</string>
+
+    <!-- Setup screen -->
+    <string name="setup_title">Setup</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_intro">Some Android versions and phone makers need a few permissions for the timer to work reliably.</string>
+    <string name="setup_all_done">All set. The timer has everything it needs.</string>
+    <string name="setup_status_done">Done</string>
+    <string name="setup_status_required">Needs attention</string>
+    <string name="setup_status_recommended">Recommended</string>
+    <string name="setup_notifications_title">Notifications</string>
+    <string name="setup_notifications_text">Shows the countdown with +5 min and Stop.</string>
+    <string name="setup_notifications_degraded">Timer works, but you won\'t see it in the notification shade, or the warning when the volume is left at zero.</string>
+    <string name="setup_notifications_action">Allow</string>
+    <string name="setup_alarms_title">Alarms &amp; reminders</string>
+    <string name="setup_alarms_text">Lets the timer end exactly on time.</string>
+    <string name="setup_alarms_degraded">Timer may be a few minutes late.</string>
+    <string name="setup_alarms_action">Allow</string>
+    <string name="setup_lock_title">Screen lock service</string>
+    <string name="setup_lock_text">Turns off the screen when the timer ends. Fingerprint and face unlock keep working.</string>
+    <string name="setup_lock_degraded">Media will pause, but the screen stays on.</string>
+    <string name="setup_lock_action">Open settings</string>
+    <string name="setup_lock_restricted_toggle">If the switch is greyed out (\"Restricted setting\")</string>
+    <string name="setup_lock_restricted_steps">1) Tap the switch once.\n2) Open App info → ⋮ → Allow restricted settings.\n3) Come back and turn on Sleep Timer.</string>
+    <string name="setup_lock_open_app_info">Open App info</string>
+    <string name="setup_battery_title">Battery optimization</string>
+    <string name="setup_battery_text">Keeps the system from stopping the timer in the background.</string>
+    <string name="setup_battery_degraded">The system may stop the timer at night.</string>
+    <string name="setup_battery_vendor_note">%1$s phones are known to stop background apps.</string>
+    <string name="setup_battery_action">Allow</string>
+    <string name="setup_battery_vendor_link">Steps for %1$s</string>
+    <string name="setup_battery_generic_link">Steps for your phone</string>
+    <string name="setup_open_failed">Could not open this screen on your device.</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_label">Sleep timer</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_title">Sleep Timer</string>
+    <string name="widget_description">Start the sleep timer for 15, 30 or 60 minutes.</string>
+    <plurals name="widget_start_minutes">
+        <item quantity="one">Start sleep timer for %1$d minute</item>
+        <item quantity="other">Start sleep timer for %1$d minutes</item>
+    </plurals>
+</resources>

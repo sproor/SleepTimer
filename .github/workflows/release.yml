@@ -1,0 +1,150 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ANDROID_PLATFORM: platforms;android-37.2
+  BUILD_TOOLS_VERSION: 36.0.0
+
+jobs:
+  release:
+    name: Signed APK on GitHub Releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # vX.Y.Z with Y and Z below 100, so that versionCode = X*10000 + Y*100 + Z keeps growing.
+      - name: Read version from tag
+        id: version
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::Tag '$tag' is not vX.Y.Z"
+            exit 1
+          fi
+          major=$((10#${BASH_REMATCH[1]}))
+          minor=$((10#${BASH_REMATCH[2]}))
+          patch=$((10#${BASH_REMATCH[3]}))
+          if (( minor >= 100 || patch >= 100 )); then
+            echo "::error::Tag '$tag': minor and patch must be below 100"
+            exit 1
+          fi
+          name="$major.$minor.$patch"
+          code=$((major * 10000 + minor * 100 + patch))
+          if (( code < 1 )); then
+            echo "::error::Tag '$tag' gives versionCode $code; it must be at least 1"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "::notice::Release $name, versionCode $code"
+
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [[ -n "$KEYSTORE_BASE64" ]] || missing+=(SIGNING_KEYSTORE_BASE64)
+          [[ -n "$STORE_PASSWORD" ]] || missing+=(SIGNING_STORE_PASSWORD)
+          [[ -n "$KEY_ALIAS" ]] || missing+=(SIGNING_KEY_ALIAS)
+          [[ -n "$KEY_PASSWORD" ]] || missing+=(SIGNING_KEY_PASSWORD)
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing repository secrets: ${missing[*]}. See docs/releasing.md."
+            exit 1
+          fi
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          base64 --decode <<<"$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.jks"
+          echo "::notice::Keystore decoded ($(stat -c %s "$RUNNER_TEMP/release.jks") bytes)"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          installed="$("$sdkmanager" --list_installed 2>/dev/null)"
+          for package in "$ANDROID_PLATFORM" "build-tools;$BUILD_TOOLS_VERSION"; do
+            if grep -qF " $package " <<<"$installed"; then
+              echo "::notice::$package is already installed"
+            else
+              echo "::notice::Installing $package"
+              yes | "$sdkmanager" --install "$package" > /dev/null
+            fi
+          done
+
+      - name: Build signed release
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: >-
+          ./gradlew testDebugUnitTest assembleRelease --stacktrace
+          -Psleeptimer.requireReleaseSigning=true
+          -PversionName="$VERSION_NAME"
+          -PversionCode="$VERSION_CODE"
+
+      - name: Verify signature
+        id: apk
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          apksigner="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          built="app/build/outputs/apk/release/app-release.apk"
+          "$apksigner" verify --verbose --print-certs "$built"
+          mkdir -p dist
+          apk="dist/SleepTimer-$VERSION_NAME.apk"
+          cp "$built" "$apk"
+          (cd dist && sha256sum "SleepTimer-$VERSION_NAME.apk" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          echo "::notice::APK: $apk"
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK: ${{ steps.apk.outputs.path }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          "$APK" dist/SHA256SUMS.txt
+          --title "Sleep Timer $VERSION_NAME"
+          --generate-notes
+          --verify-tag

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_player_label">ST Debug Player</string>
+    <string name="debug_player_title">Test player</string>
+    <string name="debug_player_intro">Plays a soft tone through the media stream, so the end of the timer can be checked without other apps.</string>
+    <string name="debug_player_playing">Playing</string>
+    <string name="debug_player_paused">Paused</string>
+    <string name="debug_player_play">Play</string>
+    <string name="debug_player_pause">Pause</string>
+    <string name="debug_player_respect">Respect audio focus and media keys</string>
+    <string name="debug_player_ignore">Ignore focus and media keys</string>
+    <string name="debug_player_ignore_hint">The timer then cannot pause the tone, so the volume stays at 0 and a \"Restore volume\" notification appears.</string>
+    <string name="debug_player_lock">Lock now</string>
+    <string name="debug_player_lock_failed">Screen lock service is off</string>
+</resources>

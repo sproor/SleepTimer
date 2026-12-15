@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Black AMOLED window. Compose draws the UI; this theme only covers the window before the first frame. -->
+    <style name="Theme.SleepTimer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <!-- One button in the widget picker preview (widget_preview.xml). -->
+    <style name="WidgetPreviewButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/widget_button_background</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FFD5D9F2</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Invisible window for the tile trampoline: it only brings the timer service to the foreground. -->
+    <style name="Theme.SleepTimer.Trampoline" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowNoDisplay">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
