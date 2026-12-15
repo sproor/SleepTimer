@@ -7,10 +7,16 @@ build/
 local.properties
 *.env
 
-# Signing keys: never publish
+# Signing keys, certificates and their base64 copies: never publish
 *.jks
 *.keystore
 keystore.properties
+*.p12
+*.pfx
+*.pem
+*.key
+*.b64
+*.base64
 
 # Android Studio / IntelliJ
 .idea/

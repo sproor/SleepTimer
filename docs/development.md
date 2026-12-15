@@ -86,6 +86,12 @@ At `INFO`, the end of the timer logs every step with its duration: the wake lock
 
 The release build runs R8, which can break things a debug build never shows. In CI it is signed with the debug key and only built, never published.
 
+The workflows give the token only the permissions each job needs, pin every action to a commit SHA and check out the code without storing the token in `.git/config`. Pull requests from forks run CI without secrets.
+
+### Dependency updates
+
+[`.github/dependabot.yml`](../.github/dependabot.yml) opens weekly pull requests for the GitHub Actions and the Gradle dependencies in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). A new version is proposed only after it has been public for 7 days. Minor and patch Gradle updates come as one grouped pull request; CI must pass before you merge it.
+
 ## See Also
 
 - [Releasing](releasing.md): signed release builds and GitHub Releases

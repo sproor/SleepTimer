@@ -1,0 +1,29 @@
+# Weekly update pull requests for the pinned GitHub Actions and the Gradle dependencies.
+# CI runs on every such pull request; nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A new version is proposed only after it has been public for a week, so a hijacked release
+    # has time to be noticed and pulled.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci(deps)
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build(deps)

@@ -28,7 +28,7 @@ A sleep timer for Android. Spin the dial to set the time and tap **Start**. When
 
 Sleep Timer runs on **Android 9 and newer**. It is not on Google Play.
 
-1. Download `SleepTimer-X.Y.Z.apk` from the latest [GitHub release](../../releases/latest).
+1. Download `SleepTimer-X.Y.Z.apk` from the latest [GitHub release](../../releases/latest). To make sure it is the genuine file, see [Check the APK](docs/setup.md#check-the-apk).
 2. Open the APK on the phone and allow your browser or file manager to install apps when Android asks.
 3. Open Sleep Timer. If it shows **Finish setup**, tap it and go through the items. Only the ones your phone needs are listed.
 
@@ -37,6 +37,7 @@ Each Setup item is explained in [Install and setup](docs/setup.md), including th
 ## Privacy
 
 - No `INTERNET` permission: the app never connects to the network. The links on the Setup screen open in your browser.
+- App info also lists two permissions that come from WorkManager, a Google library the home screen widget uses: **view network connections** (`ACCESS_NETWORK_STATE`) and **run at startup** (`RECEIVE_BOOT_COMPLETED`). Neither gives network access.
 - The accessibility service cannot read window content (`canRetrieveWindowContent="false"`) and receives no accessibility events. It only uses the "lock screen" action.
 - No analytics, no accounts, no ads. The only stored data is the last used time and the state of a running timer.
 
@@ -50,6 +51,10 @@ Each Setup item is explained in [Install and setup](docs/setup.md), including th
 | [How it works](docs/how-it-works.md) | The end of the timer, keeping time at night, known limitations |
 | [Development](docs/development.md) | Building from source, tests, logs and CI |
 | [Releasing](docs/releasing.md) | The signing key, GitHub secrets and publishing a version |
+
+## Security
+
+Please report vulnerabilities privately, as described in the [security policy](SECURITY.md).
 
 ## License
 

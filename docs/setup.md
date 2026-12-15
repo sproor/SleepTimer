@@ -6,12 +6,36 @@ Sleep Timer runs on **Android 9 and newer**. It is distributed as an APK on GitH
 
 ## Install the APK
 
-1. Download `SleepTimer-X.Y.Z.apk` from the latest [GitHub release](../../../releases/latest). The release also has `SHA256SUMS.txt` if you want to check the file.
+1. Download `SleepTimer-X.Y.Z.apk` from the latest [GitHub release](../../../releases/latest). To make sure it is the genuine file, see [Check the APK](#check-the-apk).
 2. Open the APK on the phone. When Android asks, allow your browser or file manager to install apps.
 3. Google Play Protect may suggest scanning the app because it has not seen it before. Scan it, or choose **More details → Install without scanning**.
 4. Open Sleep Timer. If it shows **Finish setup**, tap it.
 
 Updates install over the old version as long as they come from the same releases page: Android checks that both are signed with the same key.
+
+## Check the APK
+
+Optional. These checks make sure the APK was built and signed by this project and is not a modified copy. Run them on a computer before you copy the APK to the phone.
+
+**Signing certificate.** Every Sleep Timer release is signed with the same key. Releases after 0.1.0 list the SHA-256 fingerprint of its certificate at the top of the release notes. With the [Android SDK build tools](https://developer.android.com/tools/releases/build-tools) installed, print the fingerprint of the file you downloaded and compare:
+
+```powershell
+apksigner verify --print-certs SleepTimer-X.Y.Z.apk
+```
+
+The `Signer #1 certificate SHA-256 digest` line must match the fingerprint, ignoring the colons and letter case. If it does not, do not install the file.
+
+**Build provenance.** Releases after 0.1.0 also carry a [GitHub artifact attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). With the [GitHub CLI](https://cli.github.com/) it proves that the APK came out of this repository's release workflow and shows the commit it was built from:
+
+```powershell
+gh attestation verify SleepTimer-X.Y.Z.apk -R sproor/SleepTimer
+```
+
+**Checksum.** `SHA256SUMS.txt` in the release only shows that the download is complete: it sits next to the APK, so it cannot prove where the APK came from. Compare it with:
+
+```powershell
+Get-FileHash SleepTimer-X.Y.Z.apk -Algorithm SHA256
+```
 
 ## Setup items
 

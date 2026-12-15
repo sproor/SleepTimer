@@ -23,11 +23,18 @@ val signingKeyAlias: String? = providers.environmentVariable("SIGNING_KEY_ALIAS"
 val signingKeyPassword: String? = providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull
 val hasReleaseSigning: Boolean = listOf(signingStoreFile, signingStorePassword, signingKeyAlias, signingKeyPassword)
     .all { !it.isNullOrBlank() }
-// CI passes -Psleeptimer.requireReleaseSigning=true so that a missing key fails the build instead of
-// silently producing a debug-signed release.
+// -Psleeptimer.requireReleaseSigning=true makes a missing key fail the build instead of silently producing a
+// debug-signed release (for signing locally with the real key).
 val requireReleaseSigning: Boolean = providers.gradleProperty("sleeptimer.requireReleaseSigning")
     .map(String::toBoolean).getOrElse(false)
+// -Psleeptimer.unsignedRelease=true builds an unsigned release APK. The release workflow uses it and signs the
+// APK with apksigner in a separate job, so the signing secrets never reach Gradle, its plugins or dependencies.
+val unsignedRelease: Boolean = providers.gradleProperty("sleeptimer.unsignedRelease")
+    .map(String::toBoolean).getOrElse(false)
 
+if (requireReleaseSigning && unsignedRelease) {
+    throw GradleException("sleeptimer.requireReleaseSigning and sleeptimer.unsignedRelease cannot both be true.")
+}
 if (requireReleaseSigning && !hasReleaseSigning) {
     throw GradleException(
         "Release signing is required, but SIGNING_STORE_FILE, SIGNING_STORE_PASSWORD, " +
@@ -75,14 +82,16 @@ android {
                 "proguard-rules.pro",
             )
             buildConfigField("String", "LOG_LEVEL", "\"$releaseLogLevel\"")
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn(
-                    "WARNING: SIGNING_* environment variables are not set. " +
-                        "The release APK is signed with the debug key and must not be published.",
-                )
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                unsignedRelease -> null
+                hasReleaseSigning -> signingConfigs.getByName("release")
+                else -> {
+                    logger.warn(
+                        "WARNING: SIGNING_* environment variables are not set. " +
+                            "The release APK is signed with the debug key and must not be published.",
+                    )
+                    signingConfigs.getByName("debug")
+                }
             }
         }
     }

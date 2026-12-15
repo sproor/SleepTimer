@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The build runs third-party code: keep the token out of .git/config.
+          persist-credentials: false
 
       # The repository is public: a pull request could replace gradle-wrapper.jar.
       - name: Validate Gradle wrapper
